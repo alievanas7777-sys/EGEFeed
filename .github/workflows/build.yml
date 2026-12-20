@@ -1,3 +1,4 @@
+
 name: Build EGE Feed APK
 
 on:
@@ -33,6 +34,24 @@ jobs:
         run: |
           mkdir project
           unzip EGEFeed_Android_Project.zip -d project
+
+      - name: Set Java 17 target
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "    compileSdk = 35\n",
+              "    compileSdk = 35\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n"
+          )
+          s = s.replace(
+              "}\ndependencies {",
+              "}\nkotlin {\n    jvmToolchain(17)\n}\ndependencies {"
+          )
+          p.write_text(s)
+          PY
 
       - name: Build APK
         working-directory: project
