@@ -34,6 +34,24 @@ jobs:
           mkdir project
           unzip EGEFeed_Android_Project.zip -d project
 
+      - name: Fix Kotlin source
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/ru/egefeed/app/MainActivity.kt")
+          s = p.read_text()
+          s = s.replace(
+              "cards.withIndex().filter { (_, c) ->",
+              "cards.withIndex().filter { (index, c) ->"
+          )
+          s = s.replace(
+              "saved.contains(it.index)",
+              "saved.contains(index)"
+          )
+          p.write_text(s)
+          PY
+
       - name: Set Java 17 target
         working-directory: project
         run: |
@@ -51,11 +69,6 @@ jobs:
           )
           p.write_text(s)
           PY
-
-      - name: Show Kotlin source
-        working-directory: project
-        run: |
-          nl -ba app/src/main/java/ru/egefeed/app/MainActivity.kt | sed -n '60,80p'
 
       - name: Build APK
         working-directory: project
