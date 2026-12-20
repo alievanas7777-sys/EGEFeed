@@ -1,4 +1,3 @@
-
 name: Build EGE Feed APK
 
 on:
@@ -52,6 +51,11 @@ jobs:
           )
           p.write_text(s)
           PY
+
+      - name: Show Kotlin source
+        working-directory: project
+        run: |
+          nl -ba app/src/main/java/ru/egefeed/app/MainActivity.kt | sed -n '60,80p'
 
       - name: Build APK
         working-directory: project
